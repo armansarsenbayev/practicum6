@@ -4,13 +4,30 @@ import (
 	"bookstore/config"
 	"bookstore/models"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
 
 func GetBooks(c *gin.Context) {
+	pageStr := c.DefaultQuery("page", "1")
+	limitStr := c.DefaultQuery("limit", "10")
+	categoryIdStr := c.Query("categoryId")
+
+	page, _ := strconv.Atoi(pageStr)
+	limit, _ := strconv.Atoi(limitStr)
+	offset := (page - 1) * limit
+
 	var books []models.Book
-	config.DB.Find(&books)
+	query := config.DB.Model(&models.Book{})
+
+	if categoryIdStr != "" {
+		categoryId, _ := strconv.Atoi(categoryIdStr)
+		query = query.Where("category_id = ?", categoryId)
+	}
+
+	query.Limit(limit).Offset(offset).Find(&books)
+
 	c.JSON(http.StatusOK, books)
 }
 
