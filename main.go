@@ -25,24 +25,21 @@ func main() {
 	router.POST("/login", handlers.Login)
 
 	router.GET("/authors", handlers.GetAuthors)
+	router.POST("/authors", handlers.CreateAuthor)
+	router.DELETE("/authors/:id", handlers.DeleteAuthor)
+
 	router.GET("/categories", handlers.GetCategories)
+	router.POST("/categories", handlers.CreateCategory)
+
 	router.GET("/books", handlers.GetBooks)
 	router.GET("/books/:id", handlers.GetBookByID)
+	router.POST("/books", handlers.CreateBook)
+	router.PUT("/books/:id", handlers.UpdateBook)
+	router.DELETE("/books/:id", handlers.DeleteBook)
 
-	protected := router.Group("/")
-	protected.Use(handlers.AuthMiddleware())
-	{
-		protected.POST("/authors", handlers.CreateAuthor)
-		protected.DELETE("/authors/:id", handlers.DeleteAuthor)
-		protected.POST("/categories", handlers.CreateCategory)
-		protected.POST("/books", handlers.CreateBook)
-		protected.PUT("/books/:id", handlers.UpdateBook)
-		protected.DELETE("/books/:id", handlers.DeleteBook)
-
-		protected.GET("/books/favorites", handlers.GetFavorites)
-		protected.PUT("/books/:id/favorites", handlers.AddFavorite)
-		protected.DELETE("/books/:id/favorites", handlers.RemoveFavorite)
-	}
+	router.GET("/books/favorites", handlers.AuthMiddleware(), handlers.GetFavorites)
+	router.PUT("/books/:id/favorites", handlers.AuthMiddleware(), handlers.AddFavorite)
+	router.DELETE("/books/:id/favorites", handlers.AuthMiddleware(), handlers.RemoveFavorite)
 
 	router.Run(":8080")
 }
